@@ -969,52 +969,72 @@
     <a href="mailto:contact@ascenddigitallc.com" class="footer-link">contact@ascenddigitallc.com</a>
   </footer>
 
+  <noscript>
+    <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
+  </noscript>
+
   <script>
-    // Hamburger menu
-    const hamburger = document.getElementById('hamburger');
-    const mobileMenu = document.getElementById('mobile-menu');
+    // Scroll reveal — runs first and is self-contained so a failure anywhere
+    // below (or an unsupported browser) can never leave content stuck at
+    // opacity:0. The fallback timer guarantees every .reveal element becomes
+    // visible even if IntersectionObserver never fires for it.
+    (function () {
+      const revealEls = document.querySelectorAll('.reveal');
+      const showAll = () => revealEls.forEach(el => el.classList.add('visible'));
 
-    hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('open');
-      mobileMenu.classList.toggle('open');
-    });
+      try {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-    function closeMobile() {
-      hamburger.classList.remove('open');
-      mobileMenu.classList.remove('open');
-    }
+        revealEls.forEach(el => observer.observe(el));
 
-    document.addEventListener('click', (e) => {
-      if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
-        closeMobile();
+        document.querySelectorAll('#hero .reveal').forEach(el => {
+          setTimeout(() => el.classList.add('visible'), 100);
+        });
+      } catch (err) {
+        showAll();
       }
-    });
 
-    // Scroll reveal
-    const revealEls = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
+      setTimeout(showAll, 4000);
+    })();
+
+    try {
+      // Hamburger menu
+      const hamburger = document.getElementById('hamburger');
+      const mobileMenu = document.getElementById('mobile-menu');
+
+      hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('open');
+        mobileMenu.classList.toggle('open');
+      });
+
+      function closeMobile() {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+          closeMobile();
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-    revealEls.forEach(el => observer.observe(el));
-
-    // Trigger hero reveals immediately
-    document.querySelectorAll('#hero .reveal').forEach(el => {
-      setTimeout(() => el.classList.add('visible'), 100);
-    });
-
-    // Navbar opacity on scroll
-    const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-      navbar.style.background = window.scrollY > 60
-        ? 'rgba(10,10,15,0.92)'
-        : 'rgba(10,10,15,0.6)';
-    }, { passive: true });
+      // Navbar opacity on scroll
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        navbar.style.background = window.scrollY > 60
+          ? 'rgba(10,10,15,0.92)'
+          : 'rgba(10,10,15,0.6)';
+      }, { passive: true });
+    } catch (err) {
+      // Non-critical UI enhancements; page remains usable without them.
+    }
   </script>
 </body>
 </html>
